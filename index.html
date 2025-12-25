@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Футбольная Аналитика</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            color: #1e293b;
+            font-size: 2em;
+        }
+
+        .stats {
+            background: #1e3a8a;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 5px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-bar input {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-bar input:focus {
+            border-color: #1e3a8a;
+        }
+
+        .search-bar button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .admin-panel {
+            background: #fef2f2;
+            border: 2px dashed #f87171;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .admin-panel h3 {
+            color: #dc2626;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+
+        .admin-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 10px;
+            align-items: end;
+        }
+
+        .admin-form input,
+        .admin-form select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95em;
+        }
+
+        .admin-form input:focus,
+        .admin-form select:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 5px rgba(5, 150, 105, 0.3);
+        }
+
+        .btn-add {
+            background: #059669;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #047857;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background: #334155;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            text-transform: uppercase;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .rank-1 {
+            background-color: #fffbeb !important;
+            border-left: 5px solid #fbbf24;
+        }
+
+        .medal {
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .gold {
+            background: #fbbf24;
+            color: #78350f;
+        }
+
+        .silver {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .bronze {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .goals-count {
+            font-weight: bold;
+            color: #2563eb;
+            font-size: 1.1em;
+        }
+
+        .status-passed {
+            color: #059669;
+            font-weight: bold;
+        }
+
+        .status-eliminated {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .btn-delete {
+            color: #ef4444;
+            border: none;
+            background: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2em;
+            transition: color 0.3s;
+        }
+
+        .btn-delete:hover {
+            color: #dc2626;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #94a3b8;
+            padding: 40px;
+            font-size: 1.1em;
+        }
+
+        .toggle-admin {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .toggle-admin:hover {
+            background: #2563eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Итоговая Таблица</h1>
+            <div class="stats">Забито голов: <span id="totalGoals">0</span></div>
+            <button class="toggle-admin" onclick="toggleAdmin()">Админ</button>
+        </div>
+
+        <div class="header">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Поиск клуба или бомбардира..." onkeyup="filterTable()">
+                <button onclick="filterTable()">🔍</button>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="adminPanel" style="display: none;">
+            <h3>Администрирование данных</h3>
+            <div class="admin-form">
+                <input type="text" id="clubName" placeholder="Клуб" required>
+                <input type="number" id="place" placeholder="Место" min="1">
+                <input type="text" id="playerName" placeholder="Бомбардир">
+                <input type="number" id="goals" placeholder="Голы" min="0">
+                <input type="text" id="tournament" placeholder="Турнир">
+                <select id="status">
+                    <option value="Прошел">Прошел</option>
+                    <option value="Выбыл">Выбыл</option>
+                </select>
+                <button class="btn-add" onclick="addRow()">Сохранить</button>
+            </div>
+        </div>
+
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>Место</th>
+                    <th>Футбольный клуб</th>
+                    <th>Игрок</th>
+                    <th>Голы (DESC)</th>
+                    <th>Турнир</th>
+                    <th>Статус</th>
+                    <th id="deleteHeader" style="display: none;">Удалить</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+            </tbody>
+        </table>
+
+        <div id="emptyMessage" class="empty-message">Таблица пуста. Добавьте данные через админ-панель.</div>
+    </div>
+
+    <script>
+        let adminMode = false;
+        let data = [];
+
+        function toggleAdmin() {
+            adminMode = !adminMode;
+            document.getElementById('adminPanel').style.display = adminMode ? 'block' : 'none';
+            document.getElementById('deleteHeader').style.display = adminMode ? 'table-cell' : 'none';
+            renderTable(data);
+        }
+
+        function addRow() {
+            const club = document.getElementById('clubName').value.trim();
+            const player = document.getElementById('playerName').value.trim();
+            const goals = parseInt(document.getElementById('goals').value) || 0;
+            const tournament = document.getElementById('tournament').value.trim();
+            const status = document.getElementById('status').value;
+            let place = parseInt(document.getElementById('place').value);
+
+            if (!club) {
+                alert('Введите название клуба');
+                return;
+            }
+
+            const newRow = {
+                id: Date.now(),
+                club: club,
+                player: player || '—',
+                goals: goals,
+                tournament: tournament || '—',
+                status: status,
+                place: place || ''
+            };
+
+            data.push(newRow);
+            sortData();
+            renderTable(data);
+            clearInputs();
+            document.getElementById('searchInput').value = '';
+        }
+
+        function deleteRow(id) {
+            data = data.filter(row => row.id !== id);
+            sortData();
+            renderTable(data);
+        }
+
+        function sortData() {
+            data.sort((a, b) => {
+                if (b.goals !== a.goals) return b.goals - a.goals;
+                return a.club.localeCompare(b.club);
+            });
+
+            data.forEach((row, index) => {
+                row.place = index + 1;
+            });
+        }
+
+        function renderTable(filteredData = data) {
+            const tableBody = document.getElementById('tableBody');
+            const emptyMessage = document.getElementById('emptyMessage');
+
+            if (filteredData.length === 0) {
+                tableBody.innerHTML = '';
+                emptyMessage.style.display = 'block';
+                document.getElementById('totalGoals').textContent = '0';
+                return;
+            }
+
+            emptyMessage.style.display = 'none';
+
+            let totalGoals = data.reduce((sum, row) => sum + row.goals, 0);
+            document.getElementById('totalGoals').textContent = totalGoals;
+
+            tableBody.innerHTML = filteredData.map(row => {
+                let medal = '';
+                let rowClass = '';
+
+                if (row.place === 1) {
+                    medal = '<span class="medal gold">🥇 1</span>';
+                    rowClass = 'rank-1';
+                } else if (row.place === 2) {
+                    medal = '<span class="medal silver">🥈 2</span>';
+                } else if (row.place === 3) {
+                    medal = '<span class="medal bronze">🥉 3</span>';
+                } else {
+                    medal = row.place;
+                }
+
+                const statusClass = row.status === 'Прошел' ? 'status-passed' : 'status-eliminated';
+
+                return `
+                    <tr class="${rowClass}">
+                        <td>${medal}</td>
+                        <td><strong>${row.club}</strong></td>
+                        <td>${row.player}</td>
+                        <td><span class="goals-count">${row.goals}</span></td>
+                        <td>${row.tournament}</td>
+                        <td><span class="${statusClass}">${row.status}</span></td>
+                        ${adminMode ? `<td><button class="btn-delete" onclick="deleteRow(${row.id})">✕</button></td>` : ''}
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterTable() {
+            const searchValue = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filteredData = data.filter(row =>
+                row.club.toLowerCase().includes(searchValue) ||
+                row.player.toLowerCase().includes(searchValue)
+            );
+
+            renderTable(filteredData);
+        }
+
+        function clearInputs() {
+            document.getElementById('clubName').value = '';
+            document.getElementById('playerName').value = '';
+            document.getElementById('goals').value = '';
+            document.getElementById('tournament').value = '';
+            document.getElementById('place').value = '';
+            document.getElementById('status').value = 'Прошел';
+        }
+
+        // Инициализация
+        renderTable(data);
+    </script>
+</body>
+</html>
